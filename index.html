@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Hexagonal – Clásico Miércoles</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{background:#0b0b0b;color:white;font-family:system-ui;margin:0;padding:20px;}
+h1{text-align:center;color:#00e676;}
+.card{background:#111;padding:15px;border-radius:12px;margin-top:15px;border:1px solid #00e67655;}
+table{width:100%;border-collapse:collapse;margin-top:10px;}
+th,td{border-bottom:1px solid #ffffff22;padding:6px;text-align:center;}
+.fixture{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px;}
+.match{background:#161616;border:1px solid #00e67633;padding:10px;border-radius:10px;}
+.timer{margin-top:10px;text-align:center;font-size:2rem;}
+.button{background:#00e67633;border:1px solid #00e676;color:white;padding:6px 12px;border-radius:8px;margin:3px;cursor:pointer;}
+</style>
+</head>
+<body>
+<h1>HEXAGONAL – CLÁSICO 6TA</h1>
+
+<div class="card">
+<h2>Parejas (Modificable)</h2>
+<table>
+<tr><td>T1</td><td><input id='T1' value='Nacho – Cristóbal'></td></tr>
+<tr><td>T2</td><td><input id='T2' value='Camilo – Matías'></td></tr>
+<tr><td>T3</td><td><input id='T3' value='Andy – Felipe'></td></tr>
+<tr><td>T4</td><td><input id='T4' value='Fabián – Omar'></td></tr>
+<tr><td>T5</td><td><input id='T5' value='Manuel – Daniel'></td></tr>
+</table>
+<button class="button" onclick="applyNames()">Aplicar cambios</button>
+</div>
+
+<div class="card">
+<h2>Fixture – Todos contra todos</h2>
+<div id="fixture" class="fixture"></div>
+</div>
+
+<div class="card">
+<h2>Temporizador (30 min)</h2>
+<div class="timer" id="timer">30:00</div>
+<div style="text-align:center;">
+<button class="button" onclick="startTimer()">Iniciar</button>
+<button class="button" onclick="pauseTimer()">Pausar</button>
+<button class="button" onclick="resetTimer()">Reiniciar</button>
+</div>
+</div>
+
+<script>
+let teams = {
+ T1:'Nacho – Cristóbal',
+ T2:'Camilo – Matías',
+ T3:'Andy – Felipe',
+ T4:'Fabián – Omar',
+ T5:'Manuel – Daniel'
+};
+
+const rounds = [
+ ['T2','T5','T3','T4','T1'], 
+ ['T1','T5','T2','T3','T4'],
+ ['T1','T4','T5','T3','T2'],
+ ['T1','T3','T4','T2','T5'],
+ ['T1','T2','T4','T5','T3']
+];
+
+function applyNames(){
+ teams.T1=document.getElementById('T1').value;
+ teams.T2=document.getElementById('T2').value;
+ teams.T3=document.getElementById('T3').value;
+ teams.T4=document.getElementById('T4').value;
+ teams.T5=document.getElementById('T5').value;
+ renderFixture();
+}
+
+function renderFixture(){
+ let box=document.getElementById('fixture');
+ box.innerHTML='';
+
+ for(let i=0;i<5;i++){
+   const r = document.createElement('div');
+   r.className='match';
+   let desk = rounds[i][2]; 
+   r.innerHTML = `
+   <h3>Ronda ${i+1}</h3>
+   <strong>${teams[rounds[i][0]]}</strong> vs <strong>${teams[rounds[i][1]]}</strong><br><br>
+   <strong>${teams[rounds[i][2]]}</strong> vs <strong>${teams[rounds[i][3]]}</strong><br><br>
+   <em>Descansa: ${teams[rounds[i][4]]}</em>
+   `;
+   box.appendChild(r);
+ }
+}
+
+let time=1800;
+let interval=null;
+
+function updateTimer(){
+ let m=Math.floor(time/60);
+ let s=time%60;
+ document.getElementById('timer').textContent=
+   String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+function startTimer(){
+ if(interval) return;
+ interval=setInterval(()=>{
+   if(time>0){ time--; updateTimer(); }
+ },1000);
+}
+
+function pauseTimer(){
+ clearInterval(interval);
+ interval=null;
+}
+
+function resetTimer(){
+ clearInterval(interval);
+ interval=null;
+ time=1800;
+ updateTimer();
+}
+
+renderFixture();
+updateTimer();
+</script>
+
+</body>
+</html>
